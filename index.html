@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0A0A0F">
+<title>BASECAMP Learning Platform</title>
+<style>
+
+/* ===== FLX BASECAMP THEME ===== */
+/* Color palette from FLX Electrical Maths app */
+:root {
+  /* Updated brand-inspired dark palette */
+  --bg-primary: #0A0A0F; /* rich black for backgrounds */
+  --bg-card: #0D0D1A; /* dark navy for cards */
+  --bg-card-hover: #12122a; /* slightly lighter dark navy on hover */
+  --bg-elevated: #161633; /* elevated backgrounds for modals */
+  --bg-input: #131326; /* deep navy for input fields */
+  
+  --text-bright: #F5F5F5;
+  --text-primary: #E4E4E7; /* soft light grey for body text */
+  --text-secondary: #A1A1AA; /* mid-tone grey for secondary text */
+  --text-muted: #6B7280; /* muted grey for placeholders and hints */
+  
+  --border-primary: #1F1F38; /* subtle border for cards and inputs */
+  --border-secondary: #2B2B45; /* secondary border for separators */
+  
+  /* Brand-inspired accent colours derived from a purple-to-gold spectrum */
+  --accent-purple: #8B15D4;   /* deep purple */
+  --accent-magenta: #D4389C;  /* vibrant magenta */
+  --accent-pink: #F04E8C;     /* hot pink */
+  --accent-orange: #F28D6A;   /* warm coral */
+  --accent-gold: #F5B731;     /* sunset gold for primary calls-to-action */
+  --accent-yellow: #E8E232;   /* neon yellow‑green for secondary accents */
+
+  /* Updated gradients that transition smoothly through the palette */
+  --gradient-flx: linear-gradient(90deg, #8B15D4, #D4389C, #F04E8C, #F28D6A, #F5B731);
+  --gradient-magenta: linear-gradient(90deg, #D4389C, #F04E8C);
+  --gradient-warm: linear-gradient(90deg, #F04E8C, #F28D6A, #F5B731);
+  
+  --emerald: #10b981;
+  --emerald-dark: #065f46;
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --red: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  /* Use a classic sans-serif stack prioritising Helvetica and Arial */
+  font-family: Helvetica, Arial, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-secondary); }
+
+/* Textarea styling */
+textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  width: 100%;
+  resize: vertical;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+textarea:focus {
+  outline: none;
+  /* Use gold as the focus colour for inputs to highlight the FLX palette */
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(245, 183, 49, 0.15);
+}
+textarea::placeholder { color: var(--text-muted); }
+
+/* Button base */
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+}
+button:disabled { cursor: default; opacity: 0.3; }
+
+/* Utility classes */
+.flx-gradient-text {
+  background: var(--gradient-flx);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+/* Heading styling: uppercase, bold and with a gradient accent bar beneath. */
+h1 {
+  font-size: 24pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  position: relative;
+}
+h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 60px;
+  height: 4px;
+  background: var(--gradient-flx);
+  border-radius: 2px;
+}
+
+/* Secondary heading styling for subheadings. */
+h2 {
+  font-size: 16pt;
+  font-weight: 600;
+  color: var(--accent-gold);
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+/* Accordion animation */
+.accordion-content {
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+.accordion-content.closed { max-height: 0; opacity: 0; }
+.accordion-content.open { max-height: 5000px; opacity: 1; }
+
+/* Chevron rotation */
+.chevron { transition: transform 0.2s ease; display: inline-block; }
+.chevron.open { transform: rotate(180deg); }
+
+/* Markdown-like bold in content */
+strong { color: var(--text-bright); font-weight: 600; }
+
+/* Mobile sidebar overlay */
+.sidebar-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 35; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.sidebar-overlay.visible { opacity: 1; pointer-events: auto; }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px; /* slightly wider to improve readability */
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-primary);
+  z-index: 40;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  padding: 24px; /* add generous padding inside the sidebar */
+}
+.sidebar.open { transform: translateX(0); }
+
+@media (min-width: 1024px) {
+  .sidebar { position: static; transform: none !important; flex-shrink: 0; }
+  .sidebar-overlay { display: none; }
+  .mobile-menu-btn { display: none !important; }
+}
+
+/* Save indicator animation */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.save-indicator { animation: fadeIn 0.2s ease; }
+
+/* Mobile menu button */
+@media (min-width: 1024px) {
+  .mobile-menu-btn { display: none !important; }
+}
+@media (max-width: 640px) {
+  .sm-show { display: none !important; }
+}
+@media (min-width: 641px) {
+  .sm-show { display: inline !important; }
+}
+
+/* Floating WhatsApp chat button: gradient bubble that hovers above the page */
+.whatsapp-chat {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gradient-flx);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  text-decoration: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  z-index: 60;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.whatsapp-chat:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.6);
+}
+
+
+/* === MOBILE / iOS FIXES === */
+html, body { 
+  min-height: 100vh; 
+  min-height: -webkit-fill-available;
+  overscroll-behavior: none;
+}
+/* iOS Safari 100vh fix */
+.full-height { min-height: 100vh; min-height: -webkit-fill-available; }
+/* Smooth scrolling for iOS */
+.scroll-container { -webkit-overflow-scrolling: touch; overflow-y: auto; }
+/* Prevent iOS text size inflation */
+body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Touch targets minimum 44px for iOS */
+button, a { min-height: 44px; display: inline-flex; align-items: center; }
+/* Fix iOS input zoom (font-size < 16px triggers zoom) */
+textarea, input, select { font-size: 16px !important; }
+/* Status bar safe area */
+.safe-top { padding-top: env(safe-area-inset-top, 0); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
+/* Sidebar fix for mobile */
+.sidebar { padding: 16px; }
+@media (min-width: 1024px) {
+  .sidebar { padding: 0; }
+  button, a { min-height: auto; }
+  textarea, input, select { font-size: 14px !important; }
+}
+/* Review status badges */
+.status-pending {
+  background: rgba(245,183,49,0.15);
+  border: 1px solid rgba(245,183,49,0.3);
+  color: var(--accent-gold);
+}
+.status-approved {
+  background: rgba(16,185,129,0.15);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: var(--emerald);
+}
+/* Submit modal overlay */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-card {
+  background: var(--bg-card); border: 1px solid var(--border-primary);
+  border-radius: 16px; padding: 24px; max-width: 420px; width: 100%;
+  text-align: center;
+}
+/* WhatsApp button pulse */
+@keyframes pulse { 
+  0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(37,211,102,0); }
+}
+.wa-pulse { animation: pulse 2s infinite; }
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- React via CDN (production builds, no Babel needed) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+
+<!-- htm: JSX-like syntax without Babel (works on all mobile browsers) -->
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.js"></script>
+
+<script>
+// Bind htm to React.createElement
+var html = htm.bind(React.createElement);
+
+// ===== DATA =====
+var SUBJECTS = [{id:"eng7",name:"Year 7 English",short:"E7",color:"violet",icon:"📖",units:[{id:"eng7u1",name:"Unit 1: Identity in Stories",weeks:[{id:"eng7u1w1",week:1,title:"What Makes a Story?",lessons:[{day:1,weekday:"Monday",title:"Welcome to Stories",subtitle:"Why Do We Tell Them?",dur:"60 min",codes:["AC9E7LA03","AC9E7LE05"],objs:["Identify structural features of narrative texts","Explain how characters, settings, events create meaning"],warmup:{prompt:"What's the best story you've ever experienced — book, game, film, or real life? What made it stick? (2–3 sentences)",key:"e_d1w"},acts:[{type:"read",icon:"📖",title:"The Story Arc",content:"Every story follows a **narrative arc**:\n\n**Orientation** → Who/where/what's normal?\n**Complication** → Something goes wrong\n**Rising Action** → Stakes get higher\n**Climax** → The biggest moment\n**Falling Action** → Consequences play out\n**Resolution** → The new normal\n\nThink of a Fortnite season: it starts (orientation), a threat appears (complication), events build (rising action), massive live event (climax), map changes (falling action), new chapter (resolution)."},{type:"create",icon:"🗺️",title:"Map a Story You Know",content:"Map a story you know onto the arc:",writePrompt:"**Story title:**\n\n**Orientation:**\n**Complication:**\n**Rising Action:**\n**Climax:**\n**Falling Action:**\n**Resolution:**",writeKey:"e_d1arc"},{type:"read",icon:"📚",title:'Short Story #1: "The Lottery"',content:"A small town holds an annual lottery. It seems normal... but pay attention to how tension builds through what the author DOESN'T tell you.\n\n**Read with your parent.** (~3,500 words, widely available free online)\n\nAs you read: Where is the orientation? When does complication begin? What details made you uneasy?"},{type:"write",icon:"✏️",title:"After Reading: Map the Story",content:'Map "The Lottery" onto the arc:',writePrompt:"**Orientation** — What seems normal?\n**Complication** — When did you sense something was wrong?\n**Climax** — Most shocking moment?\n**Resolution** — Expected ending?",writeKey:"e_d1read"},{type:"quiz",icon:"🧠",title:"Quick Check: Narrative Terms",content:"True or false?",options:[{text:"Orientation = Beginning where we meet characters/setting",correct:true},{text:"Complication = The ending",correct:false},{text:"Climax = Most intense moment",correct:true},{text:"Rising Action = Events building toward climax",correct:true}]}],gaming:{title:"🎮 Minecraft Story Arc",desc:"Map a **Minecraft survival** arc:\n\nOrientation → Spawn, punch tree, build shelter\nComplication → Night falls, monsters\nRising Action → Mine deep, find diamonds, Nether\nClimax → Ender Dragon\nResolution → Credits roll\n\n**Your turn** — map YOUR specific Minecraft/Fortnite/Roblox experience:",key:"e_d1g"},cool:{prompt:"**Journal #1:** What makes a good story? What do you want from stories this term? (3–5 sentences)",key:"e_d1j"},parent:"Gentle opener. Facilitate discussion genuinely. The story arc is the key tool all week — display it visibly."},{day:2,weekday:"Tuesday",title:"Mapping Narratives",subtitle:"How Authors Guide Us",dur:"60 min",codes:["AC9E7LA03","AC9E7LA04","AC9E7LE05","AC9E7LY05"],objs:["Describe narrative structure and cohesion devices","Use predicting as a comprehension strategy"],warmup:{prompt:"Were there clues in yesterday's story that hinted at the ending? That's FORESHADOWING. What did you notice?",key:"e_d2w"},acts:[{type:"read",icon:"🔗",title:"Cohesion: The Glue of Stories",content:'**Cohesion devices** hold stories together:\n\n🔹 **Time markers** — "The next morning..."\n🔹 **Connectives** — "However", "Because of this"\n🔹 **Paragraph hooks** — Openings linking to what just happened\n🔹 **Recurring motifs** — Images that keep appearing\n🔹 **Callbacks** — References to earlier events\n\nIn games: Minecraft crafting tiers (wood→stone→iron→diamond) are progression cohesion. Fortnite\'s storm circle is a time/space device.'},{type:"read",icon:"📚",title:'Short Story #2: "The Pedestrian"',content:"A future city where everyone stays inside watching screens. One man still walks at night.\n\nAs you read (~1,500 words): Note time markers, recurring images, and the turning point."},{type:"write",icon:"🔍",title:"Cohesion Detective",content:"Find cohesion devices:",writePrompt:"**Time markers** (quote them):\n**Recurring images:**\n**How does opening connect to ending?**\n**Most effective device and why:**",writeKey:"e_d2coh"},{type:"create",icon:"🔮",title:"Prediction Station",content:"Make evidence-based predictions:",writePrompt:"**I predict tomorrow's story will...**\n**I think this because...**\n**One question I have:**",writeKey:"e_d2pred"}],gaming:{title:"🎮 Cohesion in Games",desc:"**Minecraft:** Crafting tiers guide progression. Nether portal connects storylines. Achievements = time markers.\n**Fortnite:** Storm circle structures time. Zero Point = recurring motif.\n\nFind **3 cohesion devices** in your favourite game:",key:"e_d2g"},cool:{prompt:"**Journal #2:** Compare both stories. Similar? Different? Which more interesting and why? (3–5 sentences)",key:"e_d2j"},parent:"Cohesion = signposts for readers. Ask: 'How did the author show time passing?' Encourage genuine predictions."},{day:3,weekday:"Wednesday",title:"Character & Identity",subtitle:"How Language Creates Who We Are",dur:"60 min",codes:["AC9E7LE05","AC9E7LE03","AC9E7LA01"],objs:["Explain how language features create character","Understand how language creates identities"],warmup:{prompt:"In 3 sentences, describe someone you know — WITHOUT appearance. Capture how they speak, what they care about, how they act.",key:"e_d3w"},acts:[{type:"read",icon:"🎭",title:"The SAID Method",content:'Authors reveal character via **SAID**:\n\n**S — Speech:** What/how they say things\n**A — Actions:** What they do\n**I — Internal:** What they think/feel\n**D — Description:** How others describe them\n\n**Key:** Language doesn\'t just DESCRIBE identity — it CREATES it. "G\'day mate" vs "Good afternoon" = different identities from words alone.'},{type:"read",icon:"📚",title:'Short Story #3: "Eleven"',content:"Rachel turns eleven. Something small at school makes her feel much younger. Powerful story about identity.\n\n~1,200 words. Look for SAID: What Rachel says/doesn't say, her actions, internal thoughts, how the teacher treats her."},{type:"create",icon:"🎭",title:"SAID Profile: Rachel",content:"Complete a character profile:",writePrompt:"**SPEECH** — What/how does Rachel say things?\n**ACTIONS** — What does she do/not do?\n**INTERNAL** — Her thoughts and feelings?\n**DESCRIPTION** — How do others see/treat her?",writeKey:"e_d3said"},{type:"write",icon:"💭",title:"Identity and Language",content:"",writePrompt:"**How does Rachel's language CHANGE during the story?**\n\n**Why first person? What do we gain inside her head?**\n\n**Have YOU felt like Rachel — words wouldn't come?**",writeKey:"e_d3id"}],gaming:{title:"🎮 Character Identity in Games",desc:"Your **Minecraft skin** = DESCRIPTION. Building style = ACTIONS. Chat = SPEECH.\n\n**Fortnite characters** (Midas, Drift): identity through visuals, emotes, storyline.\n\nComplete a SAID profile for YOUR avatar or a game character:",key:"e_d3g"},cool:{prompt:"**Journal #3:** Choose one character from any story. Explain what you know about their identity and HOW you know. Use a specific example.",key:"e_d3j"},parent:"SAID is a tool for years. Reinforce anywhere — TV, movies: 'How do we know they're brave? SAID, DID, THOUGHT, or DESCRIBED?'"},{day:4,weekday:"Thursday",title:"Conflict & Opinion",subtitle:"What Goes Wrong and Why",dur:"60 min",codes:["AC9E7LA03","AC9E7LE05","AC9E7LY05","AC9E7LE02"],objs:["Identify conflict types in narratives","Form justified opinions with text evidence"],warmup:{prompt:"Three stories so far. Whose problem felt most REAL to you? Why? (2–3 sentences)",key:"e_d4w"},acts:[{type:"read",icon:"⚔️",title:"Types of Conflict",content:"**Person vs Person** — Against another character\n**Person vs Self** — Own fears/doubts\n**Person vs Society** — Rules/systems\n**Person vs Nature** — Uncontrollable forces\n🎮 **Person vs System** — Game mechanics (storm, hunger)\n\nMost stories have MULTIPLE types. Rachel: vs Person (teacher) + vs Self (can't speak) + vs Society (power gap)."},{type:"read",icon:"📚",title:'Short Story #4: "Thank You, M\'am"',content:"A boy tries to steal a purse — what happens next is NOT what you'd expect.\n\n~1,500 words. Identify: initial complication, surprising twist, use SAID for both characters."},{type:"create",icon:"📊",title:"Conflict Across Stories",content:"",writePrompt:'**"The Lottery"** — Conflict type(s) + evidence:\n**"The Pedestrian"** — Conflict type(s) + evidence:\n**"Eleven"** — Conflict type(s) + evidence:\n**"Thank You, M\'am"** — Conflict type(s) + evidence:\n\n**Which has most LAYERS?**',writeKey:"e_d4con"},{type:"write",icon:"💬",title:"Forming Opinions with Evidence",content:"Use this frame:",writePrompt:'**"I believe Mrs. Jones [helped/changed] Roger because [reason]. This is shown when [text evidence]."**\n\nWrite yours:\n\n**BONUS: "Another reader might disagree because... but I believe... because..."**',writeKey:"e_d4op"}],gaming:{title:"🎮 Conflict in Your Games",desc:"**Minecraft:** vs Nature (creepers), vs Self (fear of dark), vs System (hunger)\n**Fortnite:** vs Person (players), vs Environment (storm), vs Self (final circle panic)\n\nWrite about a SPECIFIC moment with strong conflict. Type? Resolution? Did it feel like a story?",key:"e_d4g"},cool:{prompt:"**Journal #4:** Rank all four stories. Explain your #1 in 3–4 sentences.",key:"e_d4j"},parent:"'I believe... because... shown when...' is the DNA of analytical writing through Year 12. Practise at dinner."},{day:5,weekday:"Friday",title:"Week 1 Workshop",subtitle:"Bringing It Together",dur:"60 min",codes:["AC9E7LA03","AC9E7LA04","AC9E7LE05","AC9E7LE02","AC9E7LY05"],objs:["Consolidate narrative, character, conflict skills","Write extended response with evidence"],warmup:{prompt:"Quick-fire (one sentence each):\n1. Six stages of narrative arc?\n2. Four parts of SAID?\n3. Four conflict types?\n4. What does 'cohesion' mean?",key:"e_d5w"},acts:[{type:"create",icon:"📝",title:"Extended Response (150–200 words)",content:"Choose ONE:\n**A:** Which story best shows conflict revealing character's true identity?\n**B:** Choose one character — how does SAID create their identity?\n**C:** Compare two stories — different narrative structures?",writePrompt:"**Option: ___**\n\n[150–200 words with opinion + evidence + explanation]",writeKey:"e_d5ext"},{type:"write",icon:"✅",title:"Self-Check",content:"",writePrompt:"☐ Clear opinion in first 1–2 sentences?\n☐ Specific story reference?\n☐ Evidence EXPLAINED?\n☐ Complex sentence used?\n\n**Strongest part:**\n**Would improve:**",writeKey:"e_d5chk"},{type:"create",icon:"🗺️",title:"Best Story Arc",content:"Detailed arc for your favourite:",writePrompt:"**Story:**\n**Orientation:**\n**Complication:**\n**Rising Action:**\n**Climax:**\n**Falling Action:**\n**Resolution:**\n**Why my favourite:**",writeKey:"e_d5arc"}],gaming:{title:"🎮 Write a Gaming Story",desc:"Write a **SHORT STORY (100–150 words)** set in Minecraft or Fortnite:\n✅ Orientation + Complication + Climax + Resolution\n✅ At least ONE dialogue line revealing character",key:"e_d5g"},cool:{prompt:"**Week 1 Reflection:** Most important thing learned? How has it changed how you think about stories? (4–5 sentences)",key:"e_d5j"},parent:"Extended response = key HEU evidence. Save it. Gaming story is diagnostic — can they apply structure independently?"}]}]}]},{id:"mth7",name:"Year 7 Maths",short:"M7",color:"blue",icon:"🔢",units:[{id:"mth7u1",name:"Unit 1: Number & Operations",weeks:[{id:"mth7u1w1",week:1,title:"Numbers Are Everywhere",lessons:[{day:1,weekday:"Monday",title:"Numbers Are Everywhere",subtitle:"Place Value & Why It Matters",dur:"60 min",codes:["AC9E7N01","AC9E7N02"],objs:["Understand place value up to millions","Read, write, order large numbers"],warmup:{prompt:"Guess (no googling!):\n1. Blocks in a Minecraft world? (trillions!)\n2. Most V-Bucks anyone spent?\n3. Active Fortnite players?",key:"m_d1w"},acts:[{type:"read",icon:"🧱",title:"Place Value: Building Blocks",content:"Every digit's value depends on its PLACE:\n\n**3,847,265**\nThe 3 = 3,000,000 (millions column)\nThe 7 = 7,000 (thousands column)\n\n**Rule:** Each place is **10×** the one to its right.\n\nLike Minecraft coordinates — (237, 64, -891) each number means something different because of POSITION."},{type:"quiz",icon:"🧠",title:"What's the Value?",content:"In **5,293,608**:",options:[{text:"The 9 is worth 90,000",correct:true},{text:"The 2 is worth 2,000",correct:false},{text:"The 5 is worth 5,000,000",correct:true},{text:"The 6 is worth 600",correct:true}]},{type:"read",icon:"📐",title:"Reading & Ordering",content:'**Reading:** Break into groups of 3 from right.\n4,285,300 → "Four million, two hundred and eighty-five thousand, three hundred"\n\n**Ordering:** Compare LEFT to RIGHT.\n4,285,300 vs 4,291,100 → both 4,2__ → ten-thousands: 8 vs 9 → 4,291,100 is bigger.'},{type:"create",icon:"✏️",title:"Practice",content:"",writePrompt:"**Write in words:**\n1. 2,450,000 =\n2. 738,291 =\n3. 15,003,400 =\n\n**Smallest to largest:**\n892,450 — 829,540 — 892,045 — 893,000\n___ < ___ < ___ < ___\n\n**How did you decide?**",writeKey:"m_d1prac"}],gaming:{title:"🎮 Minecraft Coordinates",desc:"Position **(237, 64, -891)**, base at **(1250, 72, -340)**:\n\n1. Which coordinate has biggest DIFFERENCE?\n2. Higher or lower than base?\n3. Biggest possible Minecraft coordinate?",key:"m_d1g"},cool:{prompt:"**Journal #1:** What did you know about place value? What was new? Where do you see big numbers in games/life?",key:"m_d1j"},parent:"Builds confidence with familiar concepts first. Minecraft coordinates use exact same place value thinking."},{day:2,weekday:"Tuesday",title:"Operations Power-Up",subtitle:"Adding & Subtracting",dur:"60 min",codes:["AC9E7N02","AC9E7N05"],objs:["Add/subtract whole numbers fluently","Choose efficient strategies"],warmup:{prompt:"Mental maths speed round:\n50+80= / 300-150= / 1000+2500= / 4200-1800= / 99+99=\n\nHow long did it take?",key:"m_d2w"},acts:[{type:"read",icon:"🧮",title:"Mental Strategies",content:"**1. Rounding & Adjusting:** 99+47 → 100+47=147, subtract 1 = 146\n**2. Breaking Apart:** 364+228 → 300+200+60+20+4+8 = 592\n**3. Counting On:** 5000-3700 → 3700+300=4000+1000=5000 → 1300\n**4. Compensation:** 503-197 → 503-200=303+3 = 306\n\n🎮 Fortnite: 150 shield + 87 damage = instant mental subtraction!"},{type:"create",icon:"💪",title:"Strategy Practice",content:"Solve + name strategy:",writePrompt:"1. 497+308 = (Strategy:)\n2. 1000-463 = (Strategy:)\n3. 2750+1250 = (Strategy:)\n4. 806-399 = (Strategy:)\n5. 4500+3800 = (Strategy:)\n\n**Easiest strategy for you?**",writeKey:"m_d2strat"},{type:"read",icon:"📝",title:"Column Method",content:"For big numbers, line up place values:\n```\n  3,847\n+ 2,965\n------\n  6,812\n```\nStart RIGHT. If 10+, carry. For subtraction, borrow from left."},{type:"create",icon:"✏️",title:"Column Practice",content:"Show working:",writePrompt:"1. 4,572+3,689=\n2. 8,003-4,567=\n3. 12,450+8,775=\n4. 20,000-13,462=\n\n**Most carrying/borrowing?**",writeKey:"m_d2col"}],gaming:{title:"🎮 Fortnite Damage Calculator",desc:"**1.** 200 HP. Take 85 sniper + 43 fall damage. HP left?\n**2.** Squad HP: 150, 87, 200, 63. Total?\n**3.** Need 950 materials. Have 347 wood, 218 stone, 165 brick. Enough?\n**4.** Storm: 5 dmg/sec, 72 HP. How many seconds?",key:"m_d2g"},cool:{prompt:"**Journal #2:** Favourite mental strategy? When do you use maths without realising — games, shopping, cooking?",key:"m_d2j"},parent:"Don't correct immediately — ask 'Can you check a different way?' Fortnite scenarios are real gameplay maths."},{day:3,weekday:"Wednesday",title:"Multiply & Conquer",subtitle:"Multiplication Strategies",dur:"60 min",codes:["AC9E7N02","AC9E7N05"],objs:["Multiply using efficient strategies","Understand multiplication as groups and scaling"],warmup:{prompt:"Times tables — 2 minutes:\n7×8= / 6×9= / 12×4= / 8×8= / 9×7= / 11×6= / 3×12= / 7×7= / 5×9= / 8×6=\n\nWhich were hardest?",key:"m_d3w"},acts:[{type:"read",icon:"✖️",title:"Multiplication Strategies",content:"**1. Break Apart:** 23×7 → (20×7)+(3×7) = 140+21 = 161\n**2. Doubling:** 35×4 → 35×2=70, 70×2 = 140\n**3. ×10/100 shortcut:** 46×100 = 4,600\n**4. Round & Adjust:** 19×6 → 20×6=120-6 = 114\n\nBreak-apart is most versatile — splits any hard problem into easy ones."},{type:"create",icon:"💪",title:"Practice",content:"Solve + name strategy:",writePrompt:"1. 15×6= (Strategy:)\n2. 32×5= (Strategy:)\n3. 48×3= (Strategy:)\n4. 99×7= (Strategy:)\n5. 125×8= (Strategy:)\n\n**Challenge:** 234×6= (show break-apart)",writeKey:"m_d3mult"},{type:"read",icon:"📊",title:"The Grid Method",content:"**34 × 26:** Break both: 30+4, 20+6\n\n| × | 20 | 6 |\n|---|---|---|\n| 30 | 600 | 180 |\n| 4 | 80 | 24 |\n\n600+180+80+24 = **884**\n\nIt's calculating area! A 34×26 Minecraft floor = 884 blocks."},{type:"create",icon:"✏️",title:"Grid Method Practice",content:"",writePrompt:"**1. 23×14:**\n| × | 10 | 4 |\n| 20 | | |\n| 3 | | |\nTotal =\n\n**2. 45×32:**\n| × | 30 | 2 |\n| 40 | | |\n| 5 | | |\nTotal =\n\n**3. 56×18:** (draw own grid)",writeKey:"m_d3grid"}],gaming:{title:"🎮 Minecraft Build Calculator",desc:"**House:** Floor 8×6=? walls 4×(8×4)=?\n**Pixel art:** 24×32=? blocks. At 30/min mining, how many minutes?\n**Farm:** 9 rows × 15 long =? crops. 1 water per 9 blocks = ? water sources?",key:"m_d3g"},cool:{prompt:"**Journal #3:** Go-to multiplication strategy? What was new? When grid method vs mental?",key:"m_d3j"},parent:"If times tables are shaky, 5 min daily practice helps hugely. Grid method scaffolds toward long multiplication — don't rush past it."},{day:4,weekday:"Thursday",title:"Fair Shares",subtitle:"Division & Remainders",dur:"60 min",codes:["AC9E7N02","AC9E7N05"],objs:["Divide whole numbers with remainders","Understand sharing vs grouping"],warmup:{prompt:"Quick division:\n24÷6= / 45÷9= / 100÷4= / 72÷8= / 63÷7=\n\nWhich used times tables backwards?",key:"m_d4w"},acts:[{type:"read",icon:"➗",title:"Two Types of Division",content:"**Sharing:** 24 among 6 → 4 each\n**Grouping:** How many 6s in 24? → 4 groups\n\n**Remainders:** 50÷8 = 6 r 2 (8×6=48, 2 left)\n**Check:** 8×6+2=50 ✓\n\nMinecraft: 50 blocks in stacks of 8 = 6 stacks + 2 leftover."},{type:"create",icon:"💪",title:"Division Practice",content:"",writePrompt:"1. 156÷12=\n2. 200÷7= ___ r ___\n3. 345÷5=\n4. 500÷8= ___ r ___\n\n**Check one** by multiplying back:",writeKey:"m_d4div"},{type:"read",icon:"📝",title:"Short Division",content:"**756 ÷ 6:**\n```\n    1 2 6\n6 | 7⁵5³6\n```\n7÷6=1 r1 → 15÷6=2 r3 → 36÷6=6\nAnswer: 126. Check: 126×6=756 ✓"},{type:"create",icon:"✏️",title:"Short Division Practice",content:"Show carries:",writePrompt:"1. 468÷4=\n2. 795÷5=\n3. 952÷8=\n4. 2136÷6=\n\n**Check Q4:** ___×6=2136?",writeKey:"m_d4short"}],gaming:{title:"🎮 Loot Distribution",desc:"**Squad loot** (4 players): 1340 wood, 876 stone, 520 metal, 37 bandages. Split each equally. Remainders = who gets extras?\n\n**Stacks of 64:** 200 cobblestone, 350 arrows, 500 torches — full stacks + leftover each?\n\n**Crafting:** 15 pickaxes need 3 iron + 2 sticks each. Have 52 iron, 40 sticks. Can you make all 15?",key:"m_d4g"},cool:{prompt:"**Journal #4:** Division = multiplication backwards. Helpful? What's harder — multiplication or division? Why?",key:"m_d4j"},parent:"Remainders = 'doesn't split perfectly, that's OK.' Check-by-multiplying-back is crucial — reinforce every time."},{day:5,weekday:"Friday",title:"Week 1 Challenge",subtitle:"All Together",dur:"60 min",codes:["AC9E7N01","AC9E7N02","AC9E7N05"],objs:["Apply four operations to problems","Choose strategies, check answers"],warmup:{prompt:"One sentence each:\n1. What's place value?\n2. Two addition strategies?\n3. What's a remainder?\n4. Grid method vs mental?",key:"m_d5w"},acts:[{type:"create",icon:"📝",title:"Problem Set",content:"Show ALL working:",writePrompt:"**Gaming Setup:** PC $2,450 + monitor $689 + chair $375\na) Total?\nb) Save $185/week — how many weeks?\nc) $200 voucher changes answer by?\n\n**Minecraft Server:** 32 max players. 7 friends invite 4 each.\na) Invited guests total?\nb) Including friends, total wanting to join?\nc) Everyone fit? How many miss out?\n\n**Tournament:** 128 solos, each round eliminates half.\na) After Round 1?\nb) After Round 2?\nc) Rounds to a winner?\nd) 12 min/round = total time?",writeKey:"m_d5prob"},{type:"create",icon:"🏆",title:"Create Your Own Problem",content:"Must use 2+ operations, gaming context, clear answer + solution:",writePrompt:"**My Problem:**\n\n**Worked Solution:**",writeKey:"m_d5create"},{type:"write",icon:"📊",title:"Self-Assessment",content:"Rate 1-5:",writePrompt:"Place value: /5\nMental +/-: /5\nWritten +/-: /5\nMultiplication: /5\nDivision: /5\nWord problems: /5\n\n**Strongest area:**\n**Need more practice:**\n**Want to understand next:**",writeKey:"m_d5self"}],gaming:{title:"🎮 Design a Game Economy",desc:"Create an economy:\n1. Currency name. Start: 500\n2. Five items with prices\n3. Earn 75/win, 30/loss\n\n**Solve:** 8 wins + 12 losses = total now?\nAfford most expensive item? If not, wins needed?\nBuy 3 cheapest = how much left?",key:"m_d5g"},cool:{prompt:"**Reflection:** Most useful thing learned? Gaming maths changed how you see numbers? What next? (4–5 sentences)",key:"m_d5j"},parent:"Self-assessment is genuinely useful. Ratings 1-2 = focus areas. 'Create own problem' is diagnostic. Save problem set + self-assessment for HEU."}]}]}]}];
+
+var AUDIO_COACHING = {eng7_1:"Welcome to Day 1 of English. Today's about introducing the story arc — the six stages every narrative follows. Your main job: ask the warm-up question and genuinely listen. Don't rush to teach; let the discussion flow. The story arc diagram is the key visual tool all week, so put it somewhere visible. When you read the short story together, pause and ask: 'When did you first feel something was wrong?' That's them identifying the complication without needing the technical term yet.",eng7_2:"Day 2 focuses on cohesion — the glue holding stories together. Your child might not know the word, but they already understand the concept from games. Ask: 'How does Fortnite tell you the storm is coming?' That's a cohesion device. When they read today's story, have them physically underline or highlight time markers. The prediction task matters — push for a real guess with reasoning, not a safe answer.",eng7_3:"Today introduces SAID — Speech, Actions, Internal thoughts, Description. This is a tool they'll use through Year 12. Your role: after the story, ask 'How do we KNOW Rachel feels small? Did the author tell us directly, or show us through what she said, did, thought?' That's the analytical skill. The warm-up — describing someone without appearance — is harder than it sounds. Give them time.",eng7_4:"Conflict types today. The key teaching moment: most stories have MORE than one conflict type at once. The opinion sentence frame — 'I believe... because... shown when...' — is the DNA of every analytical essay through Year 12. Practise it casually at dinner tonight. If they can justify an opinion with evidence from a text, they're building a foundational skill.",eng7_5:"Friday workshop — consolidation day. The extended response of 150 to 200 words is the main HEU evidence piece this week. Save it. Don't help them write it, but if they're stuck, ask: 'What's your main point? What's one quote that supports it?' The self-check teaches them to evaluate their own writing — that metacognitive skill is hugely valuable. Celebrate finishing the week.",mth7_1:"Day 1 is place value — it sounds basic, but solid understanding here prevents struggles later with decimals and algebra. The gaming connection is real: Minecraft coordinates use the exact same positional thinking. If your child can explain WHY the 3 in 3,847,265 is worth three million, they've got it. The warm-up guessing game builds number sense — don't worry about correct answers, focus on scale and reasoning.",mth7_2:"Today covers addition and subtraction strategies. The key insight: there's no single right method. Good mathematicians choose the best tool for the problem. Don't correct errors immediately — ask 'Can you check that a different way?' Self-correction builds deeper understanding than being told the answer. The Fortnite damage scenarios are real gameplay maths — if your child solves these quickly, they're better at mental maths than they think.",mth7_3:"Multiplication strategies and the grid method today. If your child hesitates on basic times tables, that's a bottleneck — five minutes of daily practice using an app like Times Tables Rock Stars makes a huge difference over a few weeks. The grid method is visual scaffolding toward formal long multiplication. Don't rush past it, even if it feels slow. The Minecraft build calculator makes multiplication tangible — you're counting real blocks.",mth7_4:"Division with remainders — a common stumbling point. The key insight: remainders mean it doesn't split perfectly, and that's completely OK. Real life has remainders everywhere. The check-by-multiplying-back habit is crucial. Every time they divide, ask: 'Can you check that?' The Minecraft inventory stacking with 64 is division they already do instinctively in-game.",mth7_5:"Friday challenge day. The self-assessment is genuinely useful — if any area is rated 1 or 2, that tells you where to spend extra time. The 'create your own problem' task is diagnostic: if they can write a good multi-step problem, they truly understand the operations. Save the problem set and self-assessment for HEU evidence. Celebrate the week."};
+
+
+// ===== STORAGE UTILITIES =====
+function saveValue(key, value) {
+  try { localStorage.setItem("lp_" + key, value); } catch(e) {}
+}
+function loadValue(key) {
+  try { return localStorage.getItem("lp_" + key) || ""; } catch(e) { return ""; }
+}
+function saveJSON(key, data) { saveValue(key, JSON.stringify(data)); }
+function loadJSON(key, fallback) {
+  try {
+    var raw = loadValue(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch(e) { return fallback; }
+}
+function getAllKeys() {
+  var keys = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("lp_") === 0) keys.push(k.slice(3));
+    }
+  } catch(e) {}
+  return keys;
+}
+
+// ===== KEY LABELS & HELPERS =====
+var KEY_LABELS = {
+  d1w: "Day 1 Warm-up", d1arc: "Day 1 Story Arc", d1read: "Day 1 Reading Response",
+  d1g: "Day 1 Gaming", d1j: "Day 1 Journal",
+  d2w: "Day 2 Warm-up", d2coh: "Day 2 Cohesion", d2pred: "Day 2 Predictions",
+  d2g: "Day 2 Gaming", d2j: "Day 2 Journal",
+  d3w: "Day 3 Warm-up", d3said: "Day 3 SAID Profile", d3id: "Day 3 Identity",
+  d3g: "Day 3 Gaming", d3j: "Day 3 Journal",
+  d4w: "Day 4 Warm-up", d4con: "Day 4 Conflict", d4op: "Day 4 Opinion",
+  d4g: "Day 4 Gaming", d4j: "Day 4 Journal",
+  d5w: "Day 5 Warm-up", d5ext: "⭐ Day 5 Extended Response", d5chk: "Day 5 Self-Check",
+  d5arc: "Day 5 Story Arc", d5g: "Day 5 Gaming Story", d5j: "Day 5 Reflection",
+  d1prac: "Day 1 Place Value Practice",
+  d2strat: "Day 2 Strategies", d2col: "Day 2 Column Method",
+  d3mult: "Day 3 Multiplication", d3grid: "Day 3 Grid Method",
+  d4div: "Day 4 Division", d4short: "Day 4 Short Division",
+  d5prob: "⭐ Day 5 Problem Set", d5create: "Day 5 Own Problem", d5self: "Day 5 Self-Assessment"
+};
+var KEY_ORDER = [
+  "d1w","d1arc","d1read","d1prac","d1g","d1j",
+  "d2w","d2coh","d2pred","d2strat","d2col","d2g","d2j",
+  "d3w","d3said","d3id","d3mult","d3grid","d3g","d3j",
+  "d4w","d4con","d4op","d4div","d4short","d4g","d4j",
+  "d5w","d5ext","d5chk","d5arc","d5prob","d5create","d5self","d5g","d5j"
+];
+
+function getKeyLabel(key) {
+  var stripped = key.replace(/^[em]_/, "");
+  return KEY_LABELS[stripped] || key;
+}
+function getKeyDay(key) {
+  var match = key.match(/d(\d)/);
+  return match ? parseInt(match[1]) : 0;
+}
+function wordCount(text) {
+  return text ? text.split(/\s+/).filter(Boolean).length : 0;
+}
+function renderMarkdown(text) {
+  return text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+}
+
+// ===== REACT SETUP =====
+var useState = React.useState;
+var useEffect = React.useEffect;
+var useRef = React.useRef;
+var useCallback = React.useCallback;
+var useMemo = React.useMemo;
+
+// ===== COMPONENTS =====
+
+// --- AutoSave Textarea ---
+function SavedTextarea(props) {
+  var storageKey = props.storageKey;
+  var placeholder = props.placeholder || "Type your response...";
+  var minH = props.minHeight || "120px";
+  
+  var _val = useState(function() { return loadValue(storageKey); });
+  var value = _val[0], setValue = _val[1];
+  var _saved = useState(false);
+  var saved = _saved[0], setSaved = _saved[1];
+  var timerRef = useRef(null);
+  
+  useEffect(function() {
+    setValue(loadValue(storageKey));
+    setSaved(false);
+  }, [storageKey]);
+  
+  var handleChange = useCallback(function(newVal) {
+    setValue(newVal);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(function() {
+      saveValue(storageKey, newVal);
+      setSaved(true);
+      setTimeout(function() { setSaved(false); }, 1500);
+    }, 400);
+  }, [storageKey]);
+  
+  useEffect(function() {
+    return function() { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
+  
+  var wc = wordCount(value);
+  
+  return html`<div>
+    <textarea
+      value=${value}
+      onInput=${function(e) { handleChange(e.target.value); }}
+      placeholder=${placeholder}
+      style=${{ minHeight: minH }}
+    />
+    <div style=${{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+      <span style=${{
+        fontSize: 11, transition: "opacity 0.3s",
+        color: saved ? "var(--emerald)" : "transparent"
+      }}>${saved ? "✓ Saved" : "\u00A0"}</span>
+      ${wc > 0 && html`<span style=${{ fontSize: 11, color: "var(--text-muted)" }}>${wc} words</span>`}
+    </div>
+  </div>`;
+}
+
+// --- Quiz Component ---
+function QuizOptions(props) {
+  var options = props.options;
+  var quizKey = props.quizKey;
+  
+  var _ans = useState(function() { return loadJSON(quizKey, {}); });
+  var answers = _ans[0], setAnswers = _ans[1];
+  
+  useEffect(function() { setAnswers(loadJSON(quizKey, {})); }, [quizKey]);
+  
+  var handleClick = function(idx) {
+    var updated = Object.assign({}, answers);
+    updated[idx] = true;
+    setAnswers(updated);
+    saveJSON(quizKey, updated);
+  };
+  
+  return html`<div style=${{ display: "flex", flexDirection: "column", gap: 8 }}>
+    ${options.map(function(opt, i) {
+      var answered = answers[i] !== undefined;
+      var bg, border, color;
+      if (answered) {
+        if (opt.correct) {
+          bg = "rgba(16,185,129,0.15)"; border = "rgba(16,185,129,0.4)"; color = "#6ee7b7";
+        } else {
+          bg = "rgba(239,68,68,0.15)"; border = "rgba(239,68,68,0.4)"; color = "#fca5a5";
+        }
+      } else {
+        bg = "var(--bg-card)"; border = "var(--border-primary)"; color = "var(--text-primary)";
+      }
+      return html`<button key=${i} onClick=${function() { handleClick(i); }} style=${{
+        width: "100%", textAlign: "left", display: "flex", alignItems: "flex-start",
+        gap: 12, padding: 12, borderRadius: 8, border: "1px solid " + border,
+        fontSize: 14, background: bg, color: color, transition: "all 0.15s", minHeight: "auto"
+      }}>
+        <span style=${{ marginTop: 2, flexShrink: 0 }}>${answered ? (opt.correct ? "✅" : "❌") : "○"}</span>
+        <span>${opt.text}</span>
+      </button>`;
+    })}
+  </div>`;
+}
+
+// --- Accordion Item ---
+function AccordionItem(props) {
+  var _open = useState(props.defaultOpen || false);
+  var open = _open[0], setOpen = _open[1];
+  
+  return html`<div style=${{
+    border: "1px solid var(--border-primary)", borderRadius: 8,
+    background: "var(--bg-card)", marginBottom: 6, overflow: "hidden"
+  }}>
+    <button onClick=${function() { setOpen(!open); }} style=${{
+      width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+      padding: "10px 16px", fontSize: 14, color: "var(--text-primary)", minHeight: 44
+    }}>
+      <span style=${{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span>${props.icon}</span>
+        <span style=${{ fontWeight: 500 }}>${props.title}</span>
+      </span>
+      <span class=${("chevron" + (open ? " open" : ""))}>▼</span>
+    </button>
+    <div class=${("accordion-content " + (open ? "open" : "closed"))}>
+      <div style=${{ padding: "0 16px 16px" }}>${props.children}</div>
+    </div>
+  </div>`;
+}
+
+// --- Activity Renderer ---
+function ActivityContent(props) {
+  var a = props.activity;
+  var quizKey = "q_" + (a.writeKey || a.title);
+  
+  return html`<div style=${{ marginBottom: 16 }}>
+    <div style=${{
+      fontSize: 14, lineHeight: 1.7, color: "var(--text-primary)",
+      whiteSpace: "pre-line", marginBottom: 12
+    }} dangerouslySetInnerHTML=${{ __html: renderMarkdown(a.content) }} />
+    
+    ${a.type === "quiz" && a.options && html`<${QuizOptions} options=${a.options} quizKey=${quizKey} />`}
+    
+    ${a.writePrompt && a.writeKey && a.type !== "quiz" && html`<div style=${{ marginTop: 12 }}>
+      <div style=${{
+        fontSize: 13, color: "var(--text-secondary)", marginBottom: 8,
+        whiteSpace: "pre-line", background: "var(--bg-primary)",
+        padding: 12, borderRadius: 8, border: "1px solid var(--border-primary)"
+      }} dangerouslySetInnerHTML=${{ __html: renderMarkdown(a.writePrompt) }} />
+      <${SavedTextarea} storageKey=${a.writeKey} />
+    </div>`}
+  </div>`;
+}
+
+// --- Audio Coaching ---
+function AudioCoaching(props) {
+  var subjectId = props.subjectId, day = props.day;
+  var key = (subjectId === "eng7") ? "eng7_" + day : "mth7_" + day;
+  var script = AUDIO_COACHING[key];
+  var _playing = useState(false);
+  var playing = _playing[0], setPlaying = _playing[1];
+  var _expanded = useState(false);
+  var expanded = _expanded[0], setExpanded = _expanded[1];
+  
+  if (!script) return null;
+  
+  var togglePlay = function() {
+    if (playing) { window.speechSynthesis.cancel(); setPlaying(false); return; }
+    var utterance = new SpeechSynthesisUtterance(script);
+    utterance.rate = 0.95; utterance.pitch = 1;
+    var voices = window.speechSynthesis.getVoices();
+    var preferred = voices.find(function(v) { 
+      return v.name.indexOf("Samantha") >= 0 || v.name.indexOf("Karen") >= 0 || v.name.indexOf("Google UK English Female") >= 0;
+    });
+    if (preferred) utterance.voice = preferred;
+    utterance.onend = function() { setPlaying(false); };
+    window.speechSynthesis.speak(utterance);
+    setPlaying(true);
+  };
+  
+  return html`<div style=${{
+    marginBottom: 16, borderRadius: 12,
+    border: "1px solid rgba(245,183,49,0.3)",
+    background: "linear-gradient(135deg, rgba(245,183,49,0.08), rgba(234,179,8,0.04))",
+    padding: 12
+  }}>
+    <div style=${{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+      <div style=${{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style=${{ fontSize: 18 }}>🎧</span>
+        <div>
+          <p style=${{ fontSize: 12, fontWeight: 600, color: "var(--accent-orange)" }}>Parent Coaching Audio</p>
+          <p style=${{ fontSize: 11, color: "var(--text-muted)" }}>Listen before or during the lesson</p>
+        </div>
+      </div>
+      <div style=${{ display: "flex", gap: 8 }}>
+        <button onClick=${togglePlay} style=${{
+          padding: "6px 14px", borderRadius: 6, fontSize: 12, fontWeight: 500, minHeight: "auto",
+          background: playing ? "rgba(239,68,68,0.2)" : "rgba(245,183,49,0.2)",
+          color: playing ? "#fca5a5" : "var(--accent-gold)",
+          border: "1px solid " + (playing ? "rgba(239,68,68,0.3)" : "rgba(245,183,49,0.3)")
+        }}>${playing ? "⏹ Stop" : "▶ Listen"}</button>
+        <button onClick=${function() { setExpanded(!expanded); }} style=${{
+          padding: "6px 14px", borderRadius: 6, fontSize: 12, minHeight: "auto",
+          color: "var(--text-muted)", border: "1px solid var(--border-primary)"
+        }}>${expanded ? "Hide" : "Read"}</button>
+      </div>
+    </div>
+    ${expanded && html`<p style=${{
+      marginTop: 10, fontSize: 13, color: "var(--text-secondary)",
+      lineHeight: 1.7, borderTop: "1px solid var(--border-primary)", paddingTop: 10
+    }}>${script}</p>`}
+  </div>`;
+}
+
+// --- Submit for Review Modal ---
+function SubmitModal(props) {
+  var lesson = props.lesson, subjectName = props.subjectName, onClose = props.onClose, onSubmit = props.onSubmit;
+  var parentPhone = loadValue("_parent_phone");
+  
+  // Count responses for this day
+  var prefix = props.subjectId === "eng7" ? "e_" : "m_";
+  var dayNum = lesson.day;
+  var allKeys = getAllKeys();
+  var responses = 0, words = 0;
+  allKeys.forEach(function(k) {
+    if (k.indexOf(prefix + "d" + dayNum) === 0) {
+      var val = loadValue(k);
+      if (val && val.length > 2 && k.indexOf("_done") < 0 && k.indexOf("_day") < 0 && k.indexOf("q_") !== 0) {
+        responses++;
+        words += wordCount(val);
+      }
+    }
+  });
+  
+  var waMessage = encodeURIComponent(
+    "🎓 BASECAMP NOTIFICATION\n\n" +
+    "Luke has completed:\n" +
+    "📚 " + subjectName + " — Day " + dayNum + "\n" +
+    "📝 " + lesson.title + "\n\n" +
+    "📊 " + responses + " responses | " + words + " words\n\n" +
+    "Please review his work in the Parent Dashboard before approving. ✅"
+  );
+  
+  var waUrl = parentPhone 
+    ? "https://wa.me/" + parentPhone.replace(/[^0-9]/g, "") + "?text=" + waMessage
+    : null;
+  
+  return html`<div class="modal-overlay" onClick=${function(e) { if (e.target === e.currentTarget) onClose(); }}>
+    <div class="modal-card">
+      <div style=${{ fontSize: 48, marginBottom: 12 }}>🎉</div>
+      <h3 style=${{ fontSize: 18, fontWeight: 700, color: "var(--text-bright)", marginBottom: 4 }}>
+        Nice work, Legend!
+      </h3>
+      <p style=${{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 20 }}>
+        Day ${dayNum} of ${subjectName} is ready for review.
+      </p>
+      
+      <div style=${{
+        background: "var(--bg-primary)", borderRadius: 10, padding: 12, marginBottom: 20,
+        border: "1px solid var(--border-primary)", textAlign: "left"
+      }}>
+        <div style=${{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+          <span style=${{ color: "var(--text-muted)" }}>Responses</span>
+          <span style=${{ color: "var(--text-bright)", fontWeight: 600 }}>${responses}</span>
+        </div>
+        <div style=${{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+          <span style=${{ color: "var(--text-muted)" }}>Total words</span>
+          <span style=${{ color: "var(--text-bright)", fontWeight: 600 }}>${words.toLocaleString()}</span>
+        </div>
+      </div>
+      
+      ${waUrl && html`<a href=${waUrl} target="_blank" rel="noopener" style=${{
+        display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+        width: "100%", padding: "12px 20px", borderRadius: 10,
+        background: "#25D366", color: "white", fontSize: 14, fontWeight: 600,
+        textDecoration: "none", marginBottom: 10, minHeight: 48
+      }}>
+        <span style=${{ fontSize: 20 }}>💬</span> Notify Parent via WhatsApp
+      </a>`}
+      
+      ${!waUrl && html`<p style=${{ fontSize: 12, color: "var(--accent-gold)", marginBottom: 10, padding: "8px", 
+        background: "rgba(245,183,49,0.1)", borderRadius: 8, border: "1px solid rgba(245,183,49,0.2)" }}>
+        Set up parent phone number in Settings to enable WhatsApp notifications.
+      </p>`}
+      
+      <button onClick=${function() { onSubmit(); onClose(); }} style=${{
+        width: "100%", padding: "12px 20px", borderRadius: 10,
+        background: "var(--gradient-flx)", color: "white",
+        fontSize: 14, fontWeight: 600, minHeight: 48
+      }}>✅ Submit for Review</button>
+      
+      <button onClick=${onClose} style=${{
+        marginTop: 8, fontSize: 12, color: "var(--text-muted)", padding: "8px",
+        minHeight: "auto"
+      }}>Keep working</button>
+    </div>
+  </div>`;
+}
+
+// --- Settings Panel (phone number setup) ---
+function SettingsPanel(props) {
+  var onClose = props.onClose;
+  var _phone = useState(function() { return loadValue("_parent_phone") || ""; });
+  var phone = _phone[0], setPhone = _phone[1];
+  var _saved = useState(false);
+  var saved = _saved[0], setSaved = _saved[1];
+  var _studentName = useState(function() { return loadValue("_student_name") || "Luke"; });
+  var studentName = _studentName[0], setStudentName = _studentName[1];
+  
+  var handleSave = function() {
+    saveValue("_parent_phone", phone);
+    saveValue("_student_name", studentName);
+    setSaved(true);
+    setTimeout(function() { setSaved(false); onClose(); }, 1200);
+  };
+  
+  return html`<div class="modal-overlay" onClick=${function(e) { if (e.target === e.currentTarget) onClose(); }}>
+    <div class="modal-card" style=${{ textAlign: "left" }}>
+      <h3 style=${{ fontSize: 16, fontWeight: 700, color: "var(--text-bright)", marginBottom: 16, textAlign: "center" }}>
+        ⚙️ Settings
+      </h3>
+      
+      <label style=${{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+        Student Name
+      </label>
+      <input type="text" value=${studentName} 
+        onInput=${function(e) { setStudentName(e.target.value); }}
+        placeholder="Luke"
+        style=${{
+          width: "100%", padding: "10px 12px", borderRadius: 8,
+          background: "var(--bg-input)", border: "1px solid var(--border-primary)",
+          color: "var(--text-primary)", fontSize: "16px", marginBottom: 16
+        }}
+      />
+      
+      <label style=${{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
+        Parent WhatsApp Number
+      </label>
+      <input type="tel" value=${phone}
+        onInput=${function(e) { setPhone(e.target.value); }}
+        placeholder="+61 4XX XXX XXX"
+        style=${{
+          width: "100%", padding: "10px 12px", borderRadius: 8,
+          background: "var(--bg-input)", border: "1px solid var(--border-primary)",
+          color: "var(--text-primary)", fontSize: "16px", marginBottom: 6
+        }}
+      />
+      <p style=${{ fontSize: 11, color: "var(--text-muted)", marginBottom: 20 }}>
+        Include country code (e.g. +61 for Australia). Used for WhatsApp review notifications only.
+      </p>
+      
+      <button onClick=${handleSave} style=${{
+        width: "100%", padding: "12px 20px", borderRadius: 10,
+        background: saved ? "var(--emerald)" : "var(--gradient-flx)", 
+        color: "white", fontSize: 14, fontWeight: 600, minHeight: 48,
+        transition: "all 0.2s"
+      }}>${saved ? "✓ Saved!" : "Save Settings"}</button>
+      
+      <button onClick=${onClose} style=${{
+        marginTop: 8, fontSize: 12, color: "var(--text-muted)", padding: "8px",
+        width: "100%", minHeight: "auto"
+      }}>Cancel</button>
+    </div>
+  </div>`;
+}
+
+// --- Lesson View ---
+function LessonView(props) {
+  var lesson = props.lesson, subjectId = props.subjectId, subjectColor = props.subjectColor;
+  var _showGuide = useState(false);
+  var showGuide = _showGuide[0], setShowGuide = _showGuide[1];
+  var isViolet = subjectColor === "violet";
+  var accentColor = isViolet ? "var(--accent-magenta)" : "var(--blue)";
+  var accentLight = isViolet ? "var(--accent-pink)" : "var(--blue-light)";
+  
+  return html`<div style=${{ maxWidth: 720, margin: "0 auto" }}>
+    <!-- Lesson Header -->
+    <div style=${{ marginBottom: 20 }}>
+      <div style=${{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+        <span style=${{
+          background: accentColor, color: "white", fontSize: 12,
+          padding: "2px 10px", borderRadius: 20, fontWeight: 500, minHeight: "auto"
+        }}>Day ${lesson.day}</span>
+        <span style=${{
+          fontSize: 12, color: "var(--text-muted)", border: "1px solid var(--border-primary)",
+          padding: "2px 8px", borderRadius: 20, minHeight: "auto"
+        }}>${lesson.weekday}</span>
+        <span style=${{
+          fontSize: 12, color: "var(--text-muted)", border: "1px solid var(--border-primary)",
+          padding: "2px 8px", borderRadius: 20, minHeight: "auto"
+        }}>⏱ ${lesson.dur}</span>
+      </div>
+      <h2 style=${{ fontSize: 20, fontWeight: 700, color: "var(--text-bright)", margin: 0 }}>${lesson.title}</h2>
+      <p style=${{ color: "var(--text-secondary)", fontSize: 14 }}>${lesson.subtitle}</p>
+      <div style=${{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 8 }}>
+        ${lesson.codes.map(function(code) {
+          return html`<span key=${code} style=${{
+            fontSize: 10, fontFamily: "monospace", color: "rgba(245,183,49,0.8)",
+            border: "1px solid rgba(245,183,49,0.2)", background: "rgba(245,183,49,0.05)",
+            padding: "2px 6px", borderRadius: 4, minHeight: "auto", display: "inline-block"
+          }}>${code}</span>`;
+        })}
+      </div>
+    </div>
+    
+    <${AudioCoaching} subjectId=${subjectId} day=${lesson.day} />
+    
+    <!-- Learning Objectives -->
+    <div style=${{
+      marginBottom: 16, borderRadius: 12, border: "1px solid var(--border-primary)",
+      background: "var(--bg-card)", padding: 12
+    }}>
+      <p style=${{ fontSize: 12, fontWeight: 600, color: accentLight, textTransform: "uppercase", marginBottom: 4 }}>
+        Today you will learn to:
+      </p>
+      ${lesson.objs.map(function(obj, i) {
+        return html`<div key=${i} style=${{ fontSize: 14, color: "var(--text-primary)", display: "flex", gap: 8, marginBottom: 2 }}>
+          <span style=${{ color: accentLight }}>→</span> <span>${obj}</span>
+        </div>`;
+      })}
+    </div>
+    
+    <!-- Warm-Up -->
+    <div style=${{
+      marginBottom: 16, borderRadius: 12,
+      border: "1px solid rgba(245,183,49,0.2)",
+      background: "rgba(245,183,49,0.05)", padding: 12
+    }}>
+      <p style=${{ fontSize: 14, fontWeight: 600, color: "var(--accent-orange)", marginBottom: 4 }}>
+        🌅 Warm-Up <span style=${{ fontWeight: 400, fontSize: 12, color: "rgba(245,183,49,0.6)" }}>(10 min)</span>
+      </p>
+      <p style=${{ fontSize: 14, color: "var(--text-primary)", whiteSpace: "pre-line", marginBottom: 8 }}>
+        ${lesson.warmup.prompt}
+      </p>
+      <${SavedTextarea} storageKey=${lesson.warmup.key} minHeight="80px" />
+    </div>
+    
+    <!-- Main Activities -->
+    <p style=${{
+      fontSize: 12, fontWeight: 600, color: "var(--text-muted)",
+      textTransform: "uppercase", marginBottom: 8
+    }}>📋 Main Activities (35 min)</p>
+    
+    <div style=${{ marginBottom: 16 }}>
+      ${lesson.acts.map(function(act, i) {
+        return html`<${AccordionItem} key=${i} title=${act.title} icon=${act.icon}>
+          <${ActivityContent} activity=${act} />
+        </${AccordionItem}>`;
+      })}
+    </div>
+    
+    <!-- Gaming Connection -->
+    <div style=${{
+      marginBottom: 16, borderRadius: 12,
+      border: "1px solid rgba(168,85,247,0.3)",
+      background: "linear-gradient(135deg, rgba(168,85,247,0.08), rgba(192,38,211,0.04))",
+      padding: 12
+    }}>
+      <p style=${{ fontSize: 14, fontWeight: 600, color: "var(--accent-pink)", marginBottom: 4 }}>
+        ${lesson.gaming.title}
+      </p>
+      <div style=${{
+        fontSize: 14, color: "var(--text-primary)", whiteSpace: "pre-line", marginBottom: 8
+      }} dangerouslySetInnerHTML=${{ __html: renderMarkdown(lesson.gaming.desc) }} />
+      <${SavedTextarea} storageKey=${lesson.gaming.key} placeholder="Gaming response..." />
+    </div>
+    
+    <!-- Cool-Down Journal -->
+    <div style=${{
+      marginBottom: 16, borderRadius: 12,
+      border: "1px solid rgba(16,185,129,0.25)",
+      background: "rgba(6,95,70,0.1)", padding: 12
+    }}>
+      <p style=${{ fontSize: 14, fontWeight: 600, color: "var(--emerald)", marginBottom: 4 }}>
+        📓 Cool-Down & Journal <span style=${{ fontWeight: 400, fontSize: 12, color: "rgba(16,185,129,0.5)" }}>(15 min)</span>
+      </p>
+      <div style=${{
+        fontSize: 14, color: "var(--text-primary)", whiteSpace: "pre-line", marginBottom: 8
+      }} dangerouslySetInnerHTML=${{ __html: renderMarkdown(lesson.cool.prompt) }} />
+      <${SavedTextarea} storageKey=${lesson.cool.key} placeholder="Journal entry..." />
+    </div>
+    
+    <!-- Parent Guide -->
+    <button onClick=${function() { setShowGuide(!showGuide); }} style=${{
+      fontSize: 12, color: "var(--text-muted)", marginBottom: 16, minHeight: "auto", padding: "6px 0"
+    }}>👨‍👩‍👧 ${showGuide ? "Hide" : "Show"} Parent Guide</button>
+    ${showGuide && html`<div style=${{
+      marginBottom: 16, borderRadius: 12,
+      border: "1px solid rgba(16,185,129,0.15)",
+      background: "rgba(6,95,70,0.1)", padding: 12
+    }}>
+      <p style=${{ fontSize: 12, color: "rgba(110,231,183,0.8)", lineHeight: 1.7 }}>${lesson.parent}</p>
+    </div>`}
+  </div>`;
+}
+
+// --- Parent Dashboard ---
+function ParentDashboard(props) {
+  var onBack = props.onBack;
+  var _exportGen = useState(false);
+  var exportGenerated = _exportGen[0], setExportGenerated = _exportGen[1];
+  var _exportText = useState("");
+  var exportText = _exportText[0], setExportText = _exportText[1];
+  var _activeTab = useState("english");
+  var activeTab = _activeTab[0], setActiveTab = _activeTab[1];
+  
+  var allKeys = useMemo(function() { return getAllKeys(); }, []);
+  
+  var getStats = function(prefix) {
+    var responses = 0, words = 0;
+    allKeys.forEach(function(k) {
+      if (k.indexOf(prefix) === 0) {
+        var val = loadValue(k);
+        if (val && val.length > 2 && k.indexOf("_done") < 0 && k.indexOf("_day") < 0 && k.indexOf("q_") !== 0) {
+          responses++; words += wordCount(val);
+        }
+      }
+    });
+    return { responses: responses, words: words };
+  };
+  
+  var engDone = loadJSON("eng_done", []);
+  var mthDone = loadJSON("mth_done", []);
+  var engPending = loadJSON("eng_pending", []);
+  var mthPending = loadJSON("mth_pending", []);
+  var engDoneCount = Array.isArray(engDone) ? engDone.length : 0;
+  var mthDoneCount = Array.isArray(mthDone) ? mthDone.length : 0;
+  var engStats = Object.assign(getStats("e_"), { daysComplete: engDoneCount });
+  var mthStats = Object.assign(getStats("m_"), { daysComplete: mthDoneCount });
+  
+  var getResponses = function(prefix) {
+    var items = [];
+    allKeys.forEach(function(k) {
+      if (k.indexOf(prefix) === 0) {
+        var val = loadValue(k);
+        if (val && val.length > 2 && k.indexOf("_done") < 0 && k.indexOf("_day") < 0 && k.indexOf("q_") !== 0) {
+          items.push({ key: k, value: val, day: getKeyDay(k) });
+        }
+      }
+    });
+    items.sort(function(a, b) {
+      var aIdx = KEY_ORDER.indexOf(a.key.replace(/^[em]_/, ""));
+      var bIdx = KEY_ORDER.indexOf(b.key.replace(/^[em]_/, ""));
+      return (aIdx === -1 ? 99 : aIdx) - (bIdx === -1 ? 99 : bIdx);
+    });
+    return items;
+  };
+  
+  var engResponses = useMemo(function() { return getResponses("e_"); }, [allKeys]);
+  var mthResponses = useMemo(function() { return getResponses("m_"); }, [allKeys]);
+  var allComplete = engDoneCount >= 5 && mthDoneCount >= 5;
+  var totalDays = engDoneCount + mthDoneCount;
+  
+  // Approve a pending day
+  var approveDay = function(subjectKey, day) {
+    var doneKey = subjectKey + "_done";
+    var pendingKey = subjectKey + "_pending";
+    var done = loadJSON(doneKey, []);
+    var pending = loadJSON(pendingKey, []);
+    if (!done.includes(day)) { done.push(day); saveJSON(doneKey, done); }
+    pending = pending.filter(function(d) { return d !== day; });
+    saveJSON(pendingKey, pending);
+    // Force re-render
+    window.location.reload();
+  };
+  
+  var generateExport = function() {
+    var date = new Date().toLocaleDateString("en-AU", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    var text = "BASECAMP LEARNING PLATFORM — STUDENT WORK EXPORT\nExported: " + date + "\n" + "═".repeat(60) + "\n\n";
+    [{label: "YEAR 7 ENGLISH — Unit 1: Identity in Stories — Week 1", stats: engStats, responses: engResponses},
+     {label: "YEAR 7 MATHS — Unit 1: Number & Operations — Week 1", stats: mthStats, responses: mthResponses}
+    ].forEach(function(item) {
+      text += "\n" + "─".repeat(60) + "\n" + item.label + "\nDays completed: " + item.stats.daysComplete + "/5 | Responses: " + item.stats.responses + " | Total words: " + item.stats.words + "\n" + "─".repeat(60) + "\n\n";
+      if (item.responses.length === 0) { text += "[No work submitted yet]\n\n"; return; }
+      var currentDay = "";
+      item.responses.forEach(function(r) {
+        var dayMatch = r.key.match(/d(\d)/);
+        var dayLabel = dayMatch ? "Day " + dayMatch[1] : "";
+        if (dayLabel !== currentDay) { currentDay = dayLabel; text += "\n--- " + currentDay + " ---\n\n"; }
+        text += "📝 " + getKeyLabel(r.key) + " (" + wordCount(r.value) + " words)\n" + r.value + "\n\n";
+      });
+    });
+    text += "═".repeat(60) + "\nEND OF EXPORT — Paste into a conversation with your\nBasecamp tutor for grading and personalised feedback.\n" + "═".repeat(60) + "\n";
+    setExportText(text);
+    setExportGenerated(true);
+  };
+  
+  var renderResponses = function(responses, subjectKey) {
+    var pending = loadJSON(subjectKey + "_pending", []);
+    var done = loadJSON(subjectKey + "_done", []);
+    
+    if (responses.length === 0) {
+      return html`<p style=${{ fontSize: 14, color: "var(--text-muted)", fontStyle: "italic", textAlign: "center", padding: "48px 0" }}>
+        No work submitted yet. Responses appear here as your child works.
+      </p>`;
+    }
+    
+    var grouped = {};
+    responses.forEach(function(item) {
+      var day = item.day || 0;
+      if (!grouped[day]) grouped[day] = [];
+      grouped[day].push(item);
+    });
+    
+    return Object.keys(grouped).sort(function(a,b) { return a-b; }).map(function(day) {
+      var items = grouped[day];
+      var dayNum = parseInt(day);
+      var isPending = pending.includes(dayNum);
+      var isApproved = done.includes(dayNum);
+      
+      return html`<div key=${day} style=${{ marginBottom: 20 }}>
+        <div style=${{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8,
+          paddingBottom: 6, borderBottom: "1px solid var(--border-primary)" }}>
+          <div style=${{ display: "flex", alignItems: "center", gap: 8 }}>
+            <h4 style=${{ fontSize: 12, fontWeight: 600, color: "var(--accent-orange)",
+              textTransform: "uppercase", letterSpacing: 1 }}>Day ${day}</h4>
+            ${isPending && html`<span class="status-pending" style=${{ fontSize: 10, padding: "2px 8px", borderRadius: 12, fontWeight: 600, minHeight: "auto" }}>
+              ⏳ PENDING REVIEW
+            </span>`}
+            ${isApproved && html`<span class="status-approved" style=${{ fontSize: 10, padding: "2px 8px", borderRadius: 12, fontWeight: 600, minHeight: "auto" }}>
+              ✅ APPROVED
+            </span>`}
+          </div>
+          ${isPending && html`<button onClick=${function() { approveDay(subjectKey, dayNum); }} style=${{
+            padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+            background: "var(--emerald)", color: "white", minHeight: "auto"
+          }}>✅ Approve</button>`}
+        </div>
+        <div style=${{ display: "flex", flexDirection: "column", gap: 8 }}>
+          ${items.map(function(item) {
+            return html`<div key=${item.key} style=${{
+              borderRadius: 12, border: "1px solid var(--border-primary)",
+              background: "var(--bg-card)", padding: 12
+            }}>
+              <p style=${{ fontSize: 12, fontWeight: 600, color: "var(--accent-orange)", marginBottom: 6 }}>
+                ${getKeyLabel(item.key)}
+              </p>
+              <p style=${{ fontSize: 14, color: "var(--text-primary)", whiteSpace: "pre-line" }}>${item.value}</p>
+              <p style=${{ fontSize: 11, color: "var(--text-muted)", marginTop: 8 }}>${wordCount(item.value)} words</p>
+            </div>`;
+          })}
+        </div>
+      </div>`;
+    });
+  };
+  
+  return html`<div style=${{ minHeight: "100vh", background: "var(--bg-primary)", color: "var(--text-primary)" }} class="full-height">
+    <header class="safe-top" style=${{
+      position: "sticky", top: 0, zIndex: 50,
+      background: "rgba(13,13,26,0.95)", backdropFilter: "blur(8px)",
+      borderBottom: "1px solid var(--border-primary)"
+    }}>
+      <div style=${{ maxWidth: 800, margin: "0 auto", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style=${{ display: "flex", alignItems: "center", gap: 12 }}>
+          <button onClick=${onBack} style=${{ color: "var(--text-muted)", fontSize: 14 }}>← Back</button>
+          <span style=${{ fontSize: 14, fontWeight: 700, color: "var(--text-bright)" }}>Parent Dashboard</span>
+        </div>
+        <span style=${{ fontSize: 12, color: "var(--accent-orange)", border: "1px solid rgba(242,141,106,0.3)", padding: "2px 8px", borderRadius: 20, minHeight: "auto" }}>Parent View</span>
+      </div>
+    </header>
+    
+    <div style=${{ maxWidth: 800, margin: "0 auto", padding: "16px" }} class="safe-bottom">
+      <!-- Stats -->
+      <div style=${{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
+        ${[{ label: "English", s: engStats, icon: "📖", color: "var(--accent-magenta)", pending: engPending },
+           { label: "Maths", s: mthStats, icon: "🔢", color: "var(--blue)", pending: mthPending }
+        ].map(function(item) {
+          return html`<div key=${item.label} style=${{
+            borderRadius: 12, border: "1px solid var(--border-primary)", background: "var(--bg-card)", padding: 14
+          }}>
+            <div style=${{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+              <span style=${{ fontSize: 16 }}>${item.icon}</span>
+              <span style=${{ fontWeight: 600, fontSize: 13, color: "var(--text-bright)" }}>${item.label}</span>
+              ${item.pending.length > 0 && html`<span class="status-pending" style=${{ fontSize: 9, padding: "1px 6px", borderRadius: 10, minHeight: "auto" }}>
+                ${item.pending.length} pending
+              </span>`}
+            </div>
+            <div style=${{ marginBottom: 6 }}>
+              <div style=${{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-muted)", marginBottom: 3 }}>
+                <span>Progress</span><span>${item.s.daysComplete}/5 days</span>
+              </div>
+              <div style=${{ width: "100%", height: 6, background: "var(--border-primary)", borderRadius: 3, overflow: "hidden" }}>
+                <div style=${{ height: "100%", background: item.color, borderRadius: 3, width: (item.s.daysComplete/5*100) + "%" }} />
+              </div>
+            </div>
+            <div style=${{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 2 }}>
+              <span style=${{ color: "var(--text-muted)" }}>Responses</span><span>${item.s.responses}</span>
+            </div>
+            <div style=${{ display: "flex", justifyContent: "space-between", fontSize: 11 }}>
+              <span style=${{ color: "var(--text-muted)" }}>Words</span><span style=${{ fontWeight: 500 }}>${item.s.words.toLocaleString()}</span>
+            </div>
+          </div>`;
+        })}
+      </div>
+      
+      <!-- Subject Tabs -->
+      <div style=${{ display: "flex", gap: 4, marginBottom: 16 }}>
+        ${[{ id: "english", label: "📖 English", color: "var(--accent-magenta)", key: "eng" },
+           { id: "maths", label: "🔢 Maths", color: "var(--blue)", key: "mth" }
+        ].map(function(tab) {
+          return html`<button key=${tab.id} onClick=${function() { setActiveTab(tab.id); }} style=${{
+            padding: "8px 16px", borderRadius: 8, fontSize: 14, fontWeight: 500,
+            background: activeTab === tab.id ? (tab.color + "22") : "var(--bg-card)",
+            color: activeTab === tab.id ? tab.color : "var(--text-muted)",
+            border: "1px solid var(--border-primary)"
+          }}>${tab.label}</button>`;
+        })}
+      </div>
+      
+      <!-- Responses -->
+      <div style=${{ marginBottom: 32 }}>
+        ${activeTab === "english" ? renderResponses(engResponses, "eng") : renderResponses(mthResponses, "mth")}
+      </div>
+      
+      <!-- Export Section -->
+      ${totalDays > 0 && html`<div style=${{
+        marginTop: 32, borderRadius: 12, padding: 16,
+        border: allComplete ? "1px solid rgba(242,141,106,0.3)" : "1px solid var(--border-primary)",
+        background: allComplete ? "linear-gradient(135deg, rgba(242,141,106,0.05), rgba(245,183,49,0.03))" : "var(--bg-card)"
+      }}>
+        <div style=${{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <span style=${{ fontSize: 18 }}>${allComplete ? "📤" : "⏳"}</span>
+          <div>
+            <p style=${{ fontSize: 14, fontWeight: 600, color: allComplete ? "var(--accent-orange)" : "var(--text-muted)" }}>
+              ${allComplete ? "Export for Grading" : "Working Toward Export"}
+            </p>
+            <p style=${{ fontSize: 11, color: "var(--text-muted)" }}>
+              ${allComplete ? "All work complete — generate your grading report" : "Complete all days in both subjects to unlock export"}
+            </p>
+          </div>
+        </div>
+        ${allComplete && !exportGenerated && html`<button onClick=${generateExport} style=${{
+          marginTop: 12, padding: "10px 20px", borderRadius: 8,
+          background: "var(--gradient-flx)", color: "white", fontSize: 14, fontWeight: 500
+        }}>🎓 Generate Export Report</button>`}
+        ${allComplete && exportGenerated && html`<div style=${{ marginTop: 12 }}>
+          <div style=${{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+            <button onClick=${function() { navigator.clipboard.writeText(exportText); }} style=${{
+              padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+              background: "rgba(242,141,106,0.2)", color: "var(--accent-orange)",
+              border: "1px solid rgba(242,141,106,0.3)"
+            }}>📋 Copy</button>
+            <button onClick=${function() {
+              var blob = new Blob([exportText], { type: "text/plain" });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url; a.download = "Basecamp_Export_" + new Date().toISOString().slice(0,10) + ".txt";
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }} style=${{
+              padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+              background: "var(--border-primary)", color: "var(--text-primary)"
+            }}>💾 Download</button>
+          </div>
+          <div style=${{ maxHeight: 200, overflowY: "auto", borderRadius: 8, background: "var(--bg-primary)", border: "1px solid var(--border-primary)", padding: 10 }}>
+            <pre style=${{ fontSize: 11, color: "var(--text-muted)", whiteSpace: "pre-wrap", fontFamily: "monospace", lineHeight: 1.5 }}>${exportText}</pre>
+          </div>
+        </div>`}
+      </div>`}
+    </div>
+  </div>`;
+}
+
+// --- Main App ---
+function App() {
+  var _view = useState(function() { return loadValue("_view") || "student"; });
+  var view = _view[0], setView = _view[1];
+  var _subj = useState(function() { return loadValue("_subj") || "eng7"; });
+  var subjectId = _subj[0], setSubjectId = _subj[1];
+  var _day = useState(function() { var s = loadValue("_day"); return s ? parseInt(s) : 1; });
+  var currentDay = _day[0], setCurrentDay = _day[1];
+  var _sidebar = useState(false);
+  var sidebarOpen = _sidebar[0], setSidebarOpen = _sidebar[1];
+  var _engDone = useState(function() { return loadJSON("eng_done", []); });
+  var engDone = _engDone[0], setEngDone = _engDone[1];
+  var _mthDone = useState(function() { return loadJSON("mth_done", []); });
+  var mthDone = _mthDone[0], setMthDone = _mthDone[1];
+  var _showSubmit = useState(false);
+  var showSubmit = _showSubmit[0], setShowSubmit = _showSubmit[1];
+  var _showSettings = useState(false);
+  var showSettings = _showSettings[0], setShowSettings = _showSettings[1];
+  
+  var subject = SUBJECTS.find(function(s) { return s.id === subjectId; }) || SUBJECTS[0];
+  var week = subject.units[0].weeks[0];
+  var lesson = week.lessons.find(function(l) { return l.day === currentDay; }) || week.lessons[0];
+  
+  var doneDays = subjectId === "eng7" ? engDone : mthDone;
+  var setDoneDays = subjectId === "eng7" ? setEngDone : setMthDone;
+  var doneKey = subjectId === "eng7" ? "eng_done" : "mth_done";
+  var pendingKey = subjectId === "eng7" ? "eng_pending" : "mth_pending";
+  var isViolet = subject.color === "violet";
+  
+  var pendingDays = loadJSON(pendingKey, []);
+  var dayStatus = function(day) {
+    if (doneDays.includes(day)) return "approved";
+    if (pendingDays.includes(day)) return "pending";
+    return "none";
+  };
+  
+  var navigate = function(subjId, day) {
+    setSubjectId(subjId);
+    setCurrentDay(day);
+    saveValue("_subj", subjId);
+    saveValue("_day", String(day));
+    setSidebarOpen(false);
+    window.scrollTo(0, 0);
+  };
+  
+  var switchView = function(v) { setView(v); saveValue("_view", v); };
+  
+  // Submit for review (NOT auto-approve)
+  var submitForReview = function() {
+    var pending = loadJSON(pendingKey, []);
+    if (!pending.includes(currentDay)) {
+      pending.push(currentDay);
+      saveJSON(pendingKey, pending);
+    }
+    if (currentDay < 5) {
+      setTimeout(function() { navigate(subjectId, currentDay + 1); }, 300);
+    }
+  };
+  
+  if (view === "parent") {
+    return html`<${ParentDashboard} onBack=${function() { switchView("student"); }} />`;
+  }
+  
+  var status = dayStatus(currentDay);
+  
+  return html`<div style=${{ minHeight: "100vh", background: "var(--bg-primary)", display: "flex" }} class="full-height">
+    <!-- Sidebar Overlay -->
+    <div class=${("sidebar-overlay" + (sidebarOpen ? " visible" : ""))} onClick=${function() { setSidebarOpen(false); }} />
+    
+    <!-- Sidebar -->
+    <aside class=${("sidebar" + (sidebarOpen ? " open" : ""))}>
+      <div style=${{ marginBottom: 16, paddingBottom: 16, borderBottom: "1px solid var(--border-primary)" }}>
+        <div style=${{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style=${{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style=${{
+              width: 32, height: 32, borderRadius: 8, background: "var(--gradient-flx)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              color: "white", fontSize: 12, fontWeight: 700, minHeight: "auto"
+            }}>B</div>
+            <div>
+              <p style=${{ fontSize: 14, fontWeight: 700, color: "var(--text-bright)", letterSpacing: "-0.5px" }}>BASECAMP</p>
+              <p style=${{ fontSize: 10, color: "var(--text-muted)", marginTop: -2 }}>Learning Platform</p>
+            </div>
+          </div>
+          <button onClick=${function() { setSidebarOpen(false); }} style=${{
+            color: "var(--text-muted)", fontSize: 18, minHeight: "auto", padding: 4
+          }} class="mobile-close-btn">✕</button>
+        </div>
+      </div>
+      
+      <nav style=${{ overflowY: "auto", flex: 1 }} class="scroll-container">
+        ${SUBJECTS.map(function(s) {
+          var sDone = s.id === "eng7" ? engDone : mthDone;
+          var sPending = loadJSON((s.id === "eng7" ? "eng" : "mth") + "_pending", []);
+          var isActive = subjectId === s.id;
+          return html`<div key=${s.id} style=${{ marginBottom: 8 }}>
+            <button onClick=${function() { navigate(s.id, 1); }} style=${{
+              width: "100%", display: "flex", alignItems: "center", gap: 10,
+              padding: "10px 12px", borderRadius: 8, textAlign: "left",
+              fontSize: 14, fontWeight: 500,
+              background: isActive ? "rgba(42,42,42,0.5)" : "transparent",
+              color: isActive ? "var(--text-bright)" : "var(--text-muted)"
+            }}>
+              <span style=${{ fontSize: 16 }}>${s.icon}</span>
+              <span>${s.name}</span>
+              <span style=${{ marginLeft: "auto", fontSize: 10, color: "var(--text-muted)" }}>${sDone.length}/5</span>
+            </button>
+            ${isActive && html`<div style=${{ marginLeft: 12, marginTop: 4, borderLeft: "1px solid var(--border-primary)", paddingLeft: 12 }}>
+              <p style=${{ fontSize: 10, fontWeight: 600, color: "rgba(245,183,49,0.5)", textTransform: "uppercase", letterSpacing: 1, padding: "4px 8px", minHeight: "auto" }}>
+                ${s.units[0].name}
+              </p>
+              ${week.lessons.map(function(l) {
+                var lDone = sDone.includes(l.day);
+                var lPending = sPending.includes(l.day);
+                return html`<button key=${l.day} onClick=${function() { navigate(s.id, l.day); }} style=${{
+                  width: "100%", textAlign: "left", padding: "6px 8px", borderRadius: 6,
+                  fontSize: 12, display: "flex", alignItems: "center", gap: 6, minHeight: 36,
+                  background: currentDay === l.day ? "rgba(245,183,49,0.1)" : "transparent",
+                  color: currentDay === l.day ? "var(--accent-orange)" : lDone ? "var(--emerald)" : lPending ? "var(--accent-gold)" : "var(--text-muted)",
+                  fontWeight: currentDay === l.day ? 500 : 400
+                }}>
+                  ${lDone ? "✅" : lPending ? "⏳" : ""} Day ${l.day}: ${l.title}
+                </button>`;
+              })}
+            </div>`}
+          </div>`;
+        })}
+      </nav>
+      
+      <div style=${{ paddingTop: 12, borderTop: "1px solid var(--border-primary)", display: "flex", flexDirection: "column", gap: 4 }}>
+        <button onClick=${function() { setShowSettings(true); }} style=${{
+          width: "100%", textAlign: "left", padding: "8px 12px", borderRadius: 8,
+          fontSize: 12, color: "var(--text-muted)"
+        }}>⚙️ Settings</button>
+        <button onClick=${function() { switchView("parent"); }} style=${{
+          width: "100%", textAlign: "left", padding: "8px 12px", borderRadius: 8,
+          fontSize: 12, color: "var(--text-muted)"
+        }}>👨‍👩‍👧 Parent Dashboard</button>
+      </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <div style=${{ flex: 1, minWidth: 0 }}>
+      <header class="safe-top" style=${{
+        position: "sticky", top: 0, zIndex: 20,
+        background: "rgba(13,13,26,0.95)", backdropFilter: "blur(8px)",
+        borderBottom: "1px solid var(--border-primary)"
+      }}>
+        <div style=${{ padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style=${{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button onClick=${function() { setSidebarOpen(true); }} class="mobile-menu-btn" style=${{
+              color: "var(--text-muted)", fontSize: 20, minHeight: "auto", padding: 4
+            }}>☰</button>
+            <div style=${{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style=${{
+                width: 32, height: 32, borderRadius: 8,
+                background: isViolet ? "var(--accent-magenta)" : "var(--blue)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                color: "white", fontSize: 12, fontWeight: 700, minHeight: "auto"
+              }}>${subject.short}</div>
+              <div>
+                <p style=${{ fontSize: 14, fontWeight: 600, color: "var(--text-bright)" }}>${subject.name}</p>
+                <p style=${{ fontSize: 11, color: "var(--text-muted)" }}>${subject.units[0].name} · Week ${week.week}</p>
+              </div>
+            </div>
+          </div>
+          <div style=${{ textAlign: "right" }}>
+            <p style=${{ fontSize: 11, color: "var(--text-muted)" }}>${doneDays.length}/5 approved</p>
+            <div style=${{ width: 80, height: 6, background: "var(--border-primary)", borderRadius: 3, overflow: "hidden", marginTop: 2 }}>
+              <div style=${{ height: "100%", borderRadius: 3, background: isViolet ? "var(--accent-magenta)" : "var(--blue)", width: (doneDays.length/5*100) + "%" }} />
+            </div>
+          </div>
+        </div>
+        
+        <!-- Day Tabs -->
+        <div style=${{ padding: "0 16px 8px", display: "flex", gap: 6, overflowX: "auto" }} class="scroll-container">
+          ${week.lessons.map(function(l) {
+            var lStatus = dayStatus(l.day);
+            return html`<button key=${l.day} onClick=${function() { navigate(subjectId, l.day); }} style=${{
+              display: "flex", alignItems: "center", gap: 4,
+              padding: "6px 12px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+              whiteSpace: "nowrap", minHeight: 36,
+              background: currentDay === l.day
+                ? (isViolet ? "rgba(212,56,156,0.2)" : "rgba(59,130,246,0.2)")
+                : lStatus === "approved" ? "rgba(16,185,129,0.1)" : lStatus === "pending" ? "rgba(245,183,49,0.1)" : "transparent",
+              color: currentDay === l.day
+                ? (isViolet ? "var(--accent-pink)" : "var(--blue-light)")
+                : lStatus === "approved" ? "var(--emerald)" : lStatus === "pending" ? "var(--accent-gold)" : "var(--text-muted)"
+            }}>
+              ${lStatus === "approved" ? "✅" : lStatus === "pending" ? "⏳" : "Day " + l.day}
+              ${" "}
+              <span class="sm-show">${l.weekday}</span>
+            </button>`;
+          })}
+        </div>
+      </header>
+      
+      <main style=${{ padding: 16 }} class="safe-bottom">
+        <!-- Status Banner -->
+        ${status === "pending" && html`<div style=${{
+          maxWidth: 720, margin: "0 auto 16px", borderRadius: 10, padding: "10px 14px",
+          background: "rgba(245,183,49,0.1)", border: "1px solid rgba(245,183,49,0.25)",
+          display: "flex", alignItems: "center", gap: 8, fontSize: 13
+        }}>
+          <span>⏳</span>
+          <span style=${{ color: "var(--accent-gold)" }}>Submitted for review — waiting for parent approval.</span>
+        </div>`}
+        ${status === "approved" && html`<div style=${{
+          maxWidth: 720, margin: "0 auto 16px", borderRadius: 10, padding: "10px 14px",
+          background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.25)",
+          display: "flex", alignItems: "center", gap: 8, fontSize: 13
+        }}>
+          <span>✅</span>
+          <span style=${{ color: "var(--emerald)" }}>Approved by parent!</span>
+        </div>`}
+        
+        <${LessonView} key=${subjectId + "_" + currentDay} lesson=${lesson} subjectId=${subjectId} subjectColor=${subject.color} />
+        
+        <!-- Navigation Footer -->
+        <div style=${{
+          maxWidth: 720, margin: "24px auto 0", paddingTop: 16,
+          borderTop: "1px solid var(--border-primary)",
+          display: "flex", justifyContent: "space-between", alignItems: "center"
+        }}>
+          <button disabled=${currentDay === 1} onClick=${function() { navigate(subjectId, currentDay - 1); }} style=${{
+            padding: "8px 16px", borderRadius: 8, fontSize: 12, fontWeight: 500,
+            border: "1px solid var(--border-primary)", color: "var(--text-muted)"
+          }}>← Previous</button>
+          
+          ${status === "none" && html`<button onClick=${function() { setShowSubmit(true); }} style=${{
+            padding: "10px 20px", borderRadius: 10, fontSize: 13, fontWeight: 600,
+            color: "white", background: "var(--gradient-flx)"
+          }}>🚀 Submit for Review</button>`}
+          
+          ${status === "pending" && html`<span style=${{ fontSize: 12, color: "var(--accent-gold)", padding: "8px 16px",
+            borderRadius: 8, background: "rgba(245,183,49,0.1)", border: "1px solid rgba(245,183,49,0.2)" }}>
+            ⏳ Awaiting Review
+          </span>`}
+          
+          ${status === "approved" && currentDay < 5 && html`<button onClick=${function() { navigate(subjectId, currentDay + 1); }} style=${{
+            padding: "10px 20px", borderRadius: 10, fontSize: 13, fontWeight: 600,
+            color: "white", background: isViolet ? "var(--accent-magenta)" : "var(--blue)"
+          }}>Next Day →</button>`}
+          
+          ${status === "approved" && currentDay >= 5 && html`<span style=${{ fontSize: 13, fontWeight: 600, color: "var(--emerald)" }}>
+            ✅ Week Complete!
+          </span>`}
+        </div>
+      </main>
+    </div>
+    
+    <!-- Modals -->
+    ${showSubmit && html`<${SubmitModal}
+      lesson=${lesson}
+      subjectId=${subjectId}
+      subjectName=${subject.name}
+      onClose=${function() { setShowSubmit(false); }}
+      onSubmit=${submitForReview}
+    />`}
+    ${showSettings && html`<${SettingsPanel} onClose=${function() { setShowSettings(false); }} />`}
+  </div>`;
+}
+
+// ===== RENDER =====
+ReactDOM.createRoot(document.getElementById("root")).render(
+  React.createElement(React.StrictMode, null, React.createElement(App))
+);
+</script>
+</body>
+</html>
